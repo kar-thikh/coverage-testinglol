@@ -475,11 +475,11 @@ export function UnifiedTestingDashboard() {
                       <TrendingUp className="w-8 h-8 text-orange-600" />
                     </div>
                     <Badge variant="secondary" className="bg-orange-100 text-orange-700 text-lg px-3 py-1">
-                      {scanCompleted ? "+18%" : "---"}
+                      {uploadCompleted ? "+18%" : "---"}
                     </Badge>
                   </div>
                   <h3 className="text-3xl font-bold text-slate-800 mb-2">
-                    {scanCompleted ? `${dashboardData.success}%` : "---"}
+                    {uploadCompleted ? `${dashboardData.success}%` : "---"}
                   </h3>
                   <p className="text-slate-600 text-lg">Success Rate</p>
                   
@@ -490,32 +490,32 @@ export function UnifiedTestingDashboard() {
                         <div className="flex justify-between">
                           <span>Passed:</span>
                           <span className="font-semibold text-green-600">
-                            {scanCompleted ? "1,173" : "---"}
+                            {uploadCompleted ? "1,173" : "---"}
                           </span>
                         </div>
                         <div className="flex justify-between">
                           <span>Failed:</span>
                           <span className="font-semibold text-red-600">
-                            {scanCompleted ? "60" : "---"}
+                            {uploadCompleted ? "60" : "---"}
                           </span>
                         </div>
                         <div className="flex justify-between">
                           <span>Skipped:</span>
                           <span className="font-semibold text-yellow-600">
-                            {scanCompleted ? "14" : "---"}
+                            {uploadCompleted ? "14" : "---"}
                           </span>
                         </div>
                         <div className="border-t pt-2 mt-3">
                           <div className="flex justify-between text-xs text-slate-500">
                             <span>Trend:</span>
                             <span className="text-green-600">
-                              {scanCompleted ? "+1.2% this week" : "---"}
+                              {uploadCompleted ? "+1.2% this week" : "---"}
                             </span>
                           </div>
                           <div className="flex justify-between text-xs text-slate-500">
                             <span>Last Failure:</span>
                             <span>
-                              {scanCompleted ? "3 days ago" : "---"}
+                              {uploadCompleted ? "3 days ago" : "---"}
                             </span>
                           </div>
                         </div>
