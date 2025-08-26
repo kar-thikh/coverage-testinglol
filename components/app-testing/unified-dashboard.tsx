@@ -9,7 +9,7 @@ import BackgroundAnimation from "@/components/background-animation"
 import Link from "next/link"
 
 import {
-  Play,
+  Upload,
   Shield,
   Target,
   TrendingUp,
@@ -28,14 +28,16 @@ import {
   Mail,
   Phone,
   FileText,
+  File,
+  Package,
 } from "lucide-react"
 
 export function UnifiedTestingDashboard() {
-  const [isScanning, setIsScanning] = useState(false)
-  const [scanRotation, setScanRotation] = useState(0)
-  const [scanCompleted, setScanCompleted] = useState(false)
+  const [isUploading, setIsUploading] = useState(false)
+  const [uploadCompleted, setUploadCompleted] = useState(false)
   const [visibleElements, setVisibleElements] = useState(new Set())
   const [expandedCard, setExpandedCard] = useState<string | null>(null)
+  const [showUploadModal, setShowUploadModal] = useState(false)
   
   // Simple data storage
   const [dashboardData, setDashboardData] = useState({
@@ -43,32 +45,36 @@ export function UnifiedTestingDashboard() {
     issues: 23,
     tests: 1247,
     success: 94.2,
-    scanCount: 0,
-    lastScanDate: null as Date | null
+    uploadCount: 0,
+    lastUploadDate: null as Date | null
   })
 
   const observerRef = useRef<IntersectionObserver | null>(null)
 
-  const handleScanClick = () => {
-    setIsScanning(true)
-    setScanRotation((prev) => prev + 360)
+  const handleUploadClick = () => {
+    setShowUploadModal(true)
+  }
+
+  const handleFileUpload = (fileType: 'zip' | 'github' | 'docker') => {
+    setIsUploading(true)
     
-    // Simulate data collection during scan
+    // Simulate file upload and ML model scanning
     setTimeout(() => {
-      // Generate new random scan data
+      // Generate new random data based on ML model scan results
       const newData = {
         coverage: Math.max(70, Math.min(98, dashboardData.coverage + Math.floor(Math.random() * 10) - 5)),
         issues: Math.max(5, Math.min(50, dashboardData.issues + Math.floor(Math.random() * 10) - 5)),
         tests: Math.max(800, Math.min(2000, dashboardData.tests + Math.floor(Math.random() * 200) - 100)),
         success: Math.max(88, Math.min(99, dashboardData.success + Math.floor(Math.random() * 6) - 3)),
-        scanCount: dashboardData.scanCount + 1,
-        lastScanDate: new Date()
+        uploadCount: dashboardData.uploadCount + 1,
+        lastUploadDate: new Date()
       }
       
       setDashboardData(newData)
-      setIsScanning(false)
-      setScanCompleted(true)
-    }, 2000)
+      setIsUploading(false)
+      setUploadCompleted(true)
+      setShowUploadModal(false)
+    }, 3000) // Increased time to simulate ML processing
   }
 
   const handleCardHover = (cardId: string) => {
@@ -136,10 +142,10 @@ export function UnifiedTestingDashboard() {
               <Zap className="w-4 h-4 mr-2" />
               Next-Generation Testing Platform
             </Badge>
-            {scanCompleted && (
+            {uploadCompleted && (
               <div className="mb-6 text-center">
                 <p className="text-slate-600 text-lg">
-                  Scan #{dashboardData.scanCount} completed • Last scan: {dashboardData.lastScanDate?.toLocaleDateString()}
+                  ML Analysis #{dashboardData.uploadCount} completed • Last scan: {dashboardData.lastUploadDate?.toLocaleDateString()}
                 </p>
               </div>
             )}
@@ -161,22 +167,21 @@ export function UnifiedTestingDashboard() {
             </div>
 
             <p className="text-3xl text-slate-600 mb-16 max-w-5xl mx-auto leading-relaxed font-light">
-              Transform your testing workflow with AI-powered insights, comprehensive coverage analysis, and real-time
-              performance monitoring. Built for modern development teams.
+              Transform your testing workflow by uploading test files, connecting to GitHub repositories, or pulling Docker containers. 
+              Get AI-powered insights, comprehensive coverage analysis, and real-time performance monitoring. Built for modern development teams.
             </p>
 
             <div className="flex flex-col sm:flex-row items-center justify-center gap-6 mb-8">
               <Button
                 size="lg"
                 className="bg-red-600 hover:bg-red-700 text-white px-12 py-6 text-2xl transition-all duration-500 hover:scale-110 shadow-2xl hover:shadow-3xl font-bold rounded-xl"
-                onClick={handleScanClick}
-                disabled={isScanning}
+                onClick={handleUploadClick}
+                disabled={isUploading}
               >
-                <Play
-                  className={`w-8 h-8 mr-4 transition-transform duration-500 ${isScanning ? "animate-spin" : ""}`}
-                  style={{ transform: `rotate(${scanRotation}deg)` }}
+                <Upload
+                  className={`w-8 h-8 mr-4 transition-transform duration-500 ${isUploading ? "animate-spin" : ""}`}
                 />
-                {isScanning ? "Scanning..." : "Start Scanning"}
+                {isUploading ? "ML Scanning..." : "Add File"}
               </Button>
 
               <a
@@ -188,6 +193,72 @@ export function UnifiedTestingDashboard() {
                 <ArrowRight className="w-4 h-4 ml-2" />
               </a>
             </div>
+
+            {/* Upload Modal */}
+            {showUploadModal && (
+              <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-50">
+                <div className="bg-white rounded-2xl p-8 max-w-md w-full mx-4 shadow-2xl">
+                  <div className="text-center mb-6">
+                    <h3 className="text-2xl font-bold text-slate-800 mb-2">Add Test Files</h3>
+                    <p className="text-slate-600">Upload files for ML model analysis and coverage insights</p>
+                  </div>
+                  
+                  <div className="space-y-4">
+                    <button
+                      onClick={() => handleFileUpload('zip')}
+                      className="w-full p-4 border-2 border-dashed border-slate-300 rounded-xl hover:border-red-400 hover:bg-red-50 transition-all duration-300 text-left group"
+                    >
+                      <div className="flex items-center space-x-3">
+                        <div className="w-12 h-12 bg-blue-100 rounded-lg flex items-center justify-center group-hover:bg-blue-200 transition-colors">
+                          <File className="w-6 h-6 text-blue-600" />
+                        </div>
+                        <div>
+                          <div className="font-semibold text-slate-800">Upload ZIP File</div>
+                          <div className="text-sm text-slate-500">Drag & drop or click to browse</div>
+                        </div>
+                      </div>
+                    </button>
+
+                    <button
+                      onClick={() => handleFileUpload('github')}
+                      className="w-full p-4 border-2 border-dashed border-slate-300 rounded-xl hover:border-red-400 hover:bg-red-50 transition-all duration-300 text-left group"
+                    >
+                      <div className="flex items-center space-x-3">
+                        <div className="w-12 h-12 bg-green-100 rounded-lg flex items-center justify-center group-hover:bg-green-200 transition-colors">
+                          <Github className="w-6 h-6 text-green-600" />
+                        </div>
+                        <div>
+                          <div className="font-semibold text-slate-800">GitHub Repository</div>
+                          <div className="text-sm text-slate-500">Connect to GitHub repo</div>
+                        </div>
+                      </div>
+                    </button>
+
+                    <button
+                      onClick={() => handleFileUpload('docker')}
+                      className="w-full p-4 border-2 border-dashed border-slate-300 rounded-xl hover:border-red-400 hover:bg-red-50 transition-all duration-300 text-left group"
+                    >
+                      <div className="flex items-center space-x-3">
+                        <div className="w-12 h-12 bg-purple-100 rounded-lg flex items-center justify-center group-hover:bg-purple-200 transition-colors">
+                          <Package className="w-6 h-6 text-purple-600" />
+                        </div>
+                        <div>
+                          <div className="font-semibold text-slate-800">Docker Container</div>
+                          <div className="text-sm text-slate-500">Pull from Docker Hub</div>
+                        </div>
+                      </div>
+                    </button>
+                  </div>
+
+                  <button
+                    onClick={() => setShowUploadModal(false)}
+                    className="w-full mt-6 p-3 text-slate-600 hover:text-slate-800 transition-colors"
+                  >
+                    Cancel
+                  </button>
+                </div>
+              </div>
+            )}
           </div>
         </div>
 
@@ -214,11 +285,11 @@ export function UnifiedTestingDashboard() {
                       <CheckCircle className="w-8 h-8 text-blue-600" />
                     </div>
                     <Badge variant="secondary" className="bg-blue-100 text-blue-700 text-lg px-3 py-1">
-                      {scanCompleted ? "+12%" : "---"}
+                      {uploadCompleted ? "+12%" : "---"}
                     </Badge>
                   </div>
                   <h3 className="text-3xl font-bold text-slate-800 mb-2">
-                    {scanCompleted ? `${dashboardData.coverage}%` : "---"}
+                    {uploadCompleted ? `${dashboardData.coverage}%` : "---"}
                   </h3>
                   <p className="text-slate-600 text-lg">Test Coverage</p>
                   
@@ -229,26 +300,26 @@ export function UnifiedTestingDashboard() {
                         <div className="flex justify-between">
                           <span>Unit Tests:</span>
                           <span className="font-semibold text-blue-600">
-                            {scanCompleted ? `${Math.floor(dashboardData.coverage * 1.1)}%` : "---"}
+                            {uploadCompleted ? `${Math.floor(dashboardData.coverage * 1.1)}%` : "---"}
                           </span>
                         </div>
                         <div className="flex justify-between">
                           <span>Integration:</span>
                           <span className="font-semibold text-green-600">
-                            {scanCompleted ? `${Math.floor(dashboardData.coverage * 0.9)}%` : "---"}
+                            {uploadCompleted ? `${Math.floor(dashboardData.coverage * 0.9)}%` : "---"}
                           </span>
                         </div>
                         <div className="flex justify-between">
                           <span>E2E Tests:</span>
                           <span className="font-semibold text-purple-600">
-                            {scanCompleted ? `${Math.floor(dashboardData.coverage * 0.8)}%` : "---"}
+                            {uploadCompleted ? `${Math.floor(dashboardData.coverage * 0.8)}%` : "---"}
                           </span>
                         </div>
                         <div className="border-t pt-2 mt-3">
                           <div className="flex justify-between text-xs text-slate-500">
                             <span>Trend:</span>
                             <span className="text-green-600">
-                              {scanCompleted ? "+2.3% this week" : "---"}
+                              {uploadCompleted ? "+2.3% this week" : "---"}
                             </span>
                           </div>
                           <div className="flex justify-between text-xs text-slate-500">
@@ -274,11 +345,11 @@ export function UnifiedTestingDashboard() {
                       <Target className="w-8 h-8 text-red-600" />
                     </div>
                     <Badge variant="secondary" className="bg-red-100 text-red-700 text-lg px-3 py-1">
-                      {scanCompleted ? "-8%" : "---"}
+                      {uploadCompleted ? "-8%" : "---"}
                     </Badge>
                   </div>
                   <h3 className="text-3xl font-bold text-slate-800 mb-2">
-                    {scanCompleted ? dashboardData.issues : "---"}
+                    {uploadCompleted ? dashboardData.issues : "---"}
                   </h3>
                   <p className="text-slate-600 text-lg">Active Issues</p>
                   
@@ -289,38 +360,38 @@ export function UnifiedTestingDashboard() {
                         <div className="flex justify-between">
                           <span>Critical Priority:</span>
                           <span className="font-semibold text-red-600">
-                            {scanCompleted ? "3" : "---"}
+                            {uploadCompleted ? "3" : "---"}
                           </span>
                         </div>
                         <div className="flex justify-between">
                           <span>High Priority:</span>
                           <span className="font-semibold text-orange-600">
-                            {scanCompleted ? "8" : "---"}
+                            {uploadCompleted ? "8" : "---"}
                           </span>
                         </div>
                         <div className="flex justify-between">
                           <span>Medium Priority:</span>
                           <span className="font-semibold text-yellow-600">
-                            {scanCompleted ? "8" : "---"}
+                            {uploadCompleted ? "8" : "---"}
                           </span>
                         </div>
                         <div className="flex justify-between">
                           <span>Low Priority:</span>
                           <span className="font-semibold text-green-600">
-                            {scanCompleted ? "4" : "---"}
+                            {uploadCompleted ? "4" : "---"}
                           </span>
                         </div>
                         <div className="border-t pt-2 mt-3">
                           <div className="flex justify-between text-xs text-slate-500">
                             <span>Resolved Today:</span>
                             <span className="text-green-600">
-                              {scanCompleted ? "5" : "---"}
+                              {uploadCompleted ? "5" : "---"}
                             </span>
                           </div>
                           <div className="flex justify-between text-xs text-slate-500">
                             <span>Avg Resolution:</span>
                             <span>
-                              {scanCompleted ? "2.3 days" : "---"}
+                              {uploadCompleted ? "2.3 days" : "---"}
                             </span>
                           </div>
                         </div>
@@ -342,11 +413,11 @@ export function UnifiedTestingDashboard() {
                       <Activity className="w-8 h-8 text-purple-600" />
                     </div>
                     <Badge variant="secondary" className="bg-purple-100 text-purple-700 text-lg px-3 py-1">
-                      {scanCompleted ? "+5%" : "---"}
+                      {uploadCompleted ? "+5%" : "---"}
                     </Badge>
                   </div>
                   <h3 className="text-3xl font-bold text-slate-800 mb-2">
-                    {scanCompleted ? dashboardData.tests.toLocaleString() : "---"}
+                    {uploadCompleted ? dashboardData.tests.toLocaleString() : "---"}
                   </h3>
                   <p className="text-slate-600 text-lg">Tests Executed</p>
                   
@@ -357,32 +428,32 @@ export function UnifiedTestingDashboard() {
                         <div className="flex justify-between">
                           <span>Today:</span>
                           <span className="font-semibold text-blue-600">
-                            {scanCompleted ? "187 tests" : "---"}
+                            {uploadCompleted ? "187 tests" : "---"}
                           </span>
                         </div>
                         <div className="flex justify-between">
                           <span>This Week:</span>
                           <span className="font-semibold text-purple-600">
-                            {scanCompleted ? "873 tests" : "---"}
+                            {uploadCompleted ? "873 tests" : "---"}
                           </span>
                         </div>
                         <div className="flex justify-between">
                           <span>This Month:</span>
                           <span className="font-semibold text-green-600">
-                            {scanCompleted ? "3,492 tests" : "---"}
+                            {uploadCompleted ? "3,492 tests" : "---"}
                           </span>
                         </div>
                         <div className="border-t pt-2 mt-3">
                           <div className="flex justify-between text-xs text-slate-500">
                             <span>Avg Duration:</span>
                             <span>
-                              {scanCompleted ? "2.1s" : "---"}
+                              {uploadCompleted ? "2.1s" : "---"}
                             </span>
                           </div>
                           <div className="flex justify-between text-xs text-slate-500">
                             <span>Success Rate:</span>
                             <span className="text-green-600">
-                              {scanCompleted ? `${dashboardData.success}%` : "---"}
+                              {uploadCompleted ? `${dashboardData.success}%` : "---"}
                             </span>
                           </div>
                         </div>
